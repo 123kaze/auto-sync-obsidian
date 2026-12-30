@@ -1,7 +1,7 @@
 {
   "id": "obsidian-git-sync",
   "name": "Obsidian Git Sync (Desktop)",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "minAppVersion": "1.6.0",
   "description": "Desktop-only manual and automatic Git synchronization for a vault repository, with opt-in updates from a separately configured trusted GitHub release repository.",
   "author": "Kaze",

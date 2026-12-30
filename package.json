@@ -1,6 +1,6 @@
 {
   "name": "obsidian-git-sync-desktop",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Desktop-only Obsidian Git synchronization plugin with opt-in release updates",
   "type": "module",

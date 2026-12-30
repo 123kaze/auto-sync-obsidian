@@ -1,8 +1,24 @@
 import { request } from 'node:https';
-import type { HttpClient, HttpGetOptions, HttpResponse } from './types';
+import {
+  DEFAULT_HTTP_USER_AGENT,
+  type HttpClient,
+  type HttpGetOptions,
+  type HttpResponse,
+} from './types';
 
 const DEFAULT_HTTP_TIMEOUT_MS = 30_000;
 const DEFAULT_HTTP_MAX_BYTES = 8 * 1024 * 1024;
+
+/** Adds a generic User-Agent only when the caller did not supply one. */
+export function withDefaultHttpHeaders(
+  headers?: Record<string, string>,
+): Record<string, string> {
+  const merged: Record<string, string> = { ...(headers ?? {}) };
+  if (!Object.keys(merged).some((key) => key.toLowerCase() === 'user-agent')) {
+    merged['User-Agent'] = DEFAULT_HTTP_USER_AGENT;
+  }
+  return merged;
+}
 
 function headerMap(headers: NodeJS.Dict<string | string[]>): Record<string, string> {
   const result: Record<string, string> = {};
@@ -53,7 +69,7 @@ export const obsidianHttpClient: HttpClient = {
 
       const req = request(
         parsed,
-        { method: 'GET', headers: headers ?? {} },
+        { method: 'GET', headers: withDefaultHttpHeaders(headers) },
         (res) => {
           const chunks: Buffer[] = [];
           let total = 0;

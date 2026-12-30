@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { nodeUpdateFs } from '../src/update/node-fs';
+import { withDefaultHttpHeaders } from '../src/update/obsidian-http';
 import {
   BACKUP_ROOT_NAME,
   MAX_ASSET_SIZES,
@@ -59,12 +60,14 @@ interface MockRoute {
 class MockHttp implements HttpClient {
   readonly calls: string[] = [];
   readonly requestOptions: Array<HttpGetOptions | undefined> = [];
+  readonly requestHeaders: Array<Record<string, string> | undefined> = [];
 
   constructor(private readonly routes: Record<string, MockRoute>) {}
 
-  async get(url: string, _headers?: Record<string, string>, options?: HttpGetOptions): Promise<HttpResponse> {
+  async get(url: string, headers?: Record<string, string>, options?: HttpGetOptions): Promise<HttpResponse> {
     this.calls.push(url);
     this.requestOptions.push(options);
+    this.requestHeaders.push(headers ? { ...headers } : undefined);
     const route = this.routes[url];
     if (!route) {
       return { status: 404, headers: {}, body: new Uint8Array() };
@@ -75,6 +78,19 @@ class MockHttp implements HttpClient {
       body: new Uint8Array(route.body),
     };
   }
+}
+
+function getHeader(headers: Record<string, string> | undefined, name: string): string | undefined {
+  if (!headers) {
+    return undefined;
+  }
+  const lower = name.toLowerCase();
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === lower) {
+      return value;
+    }
+  }
+  return undefined;
 }
 
 interface ReleaseOptions {
@@ -260,6 +276,10 @@ describe('ReleaseUpdater check validation', () => {
     expect(harness.http.calls).toContain(assetUrl('manifest.json', 'v1.1.0'));
     expect(harness.http.calls).not.toContain(assetUrl('main.js', 'v1.1.0'));
     expect(harness.http.calls).not.toContain(assetUrl('styles.css', 'v1.1.0'));
+    const apiCall = harness.http.calls.indexOf(API_URL);
+    expect(getHeader(harness.http.requestHeaders[apiCall], 'User-Agent')).toBe(
+      'obsidian-git-sync',
+    );
 
     await writeOldInstall(harness.pluginDir, false);
     const applied = await harness.updater.apply(result.files, result.latestVersion);
@@ -433,6 +453,35 @@ describe('ReleaseUpdater check validation', () => {
       };
     });
     await expectCheckError(oversizedManifest.updater, '过大');
+  });
+
+  it('sends a generic User-Agent without personal information or credentials on metadata and assets', async () => {
+    const harness = await createHarness();
+    await writeOldInstall(harness.pluginDir, false);
+    const available = await checkAvailable(harness.updater);
+    const applied = await harness.updater.apply(available.files, available.latestVersion);
+    expect(applied.status).toBe('applied');
+
+    expect(harness.http.calls.length).toBeGreaterThanOrEqual(4);
+    for (const headers of harness.http.requestHeaders) {
+      expect(getHeader(headers, 'User-Agent')).toBe('obsidian-git-sync');
+      for (const [key, value] of Object.entries(headers ?? {})) {
+        const lower = key.toLowerCase();
+        expect(lower).not.toBe('authorization');
+        expect(lower).not.toBe('cookie');
+        expect(value.toLowerCase()).not.toContain('token');
+        expect(value.toLowerCase()).not.toContain('password');
+      }
+    }
+
+    expect(withDefaultHttpHeaders(undefined)).toEqual({ 'User-Agent': 'obsidian-git-sync' });
+    expect(withDefaultHttpHeaders({ Accept: 'application/json' })).toEqual({
+      Accept: 'application/json',
+      'User-Agent': 'obsidian-git-sync',
+    });
+    expect(withDefaultHttpHeaders({ 'user-agent': 'custom-agent' })).toEqual({
+      'user-agent': 'custom-agent',
+    });
   });
 
   it('times out a stalled request', async () => {

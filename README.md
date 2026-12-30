@@ -89,7 +89,7 @@ git push -u origin main
 
 插件目录不同步，需在 A、B 两台电脑分别安装：
 
-1. 从[独立插件仓库的 Releases](https://github.com/123kaze/auto-sync-obsidian/releases)下载安装 ZIP；也可以用本地构建的 `dist/obsidian-git-sync-0.3.0.zip`，或执行上面的构建步骤得到 `manifest.json` 和 `main.js`（以及 `styles.css`，如存在）。
+1. 从[独立插件仓库的 Releases](https://github.com/123kaze/auto-sync-obsidian/releases)下载安装 ZIP；也可以用本地构建的 `dist/obsidian-git-sync-0.3.1.zip`，或执行上面的构建步骤得到 `manifest.json` 和 `main.js`（以及 `styles.css`，如存在）。
 2. 在电脑 A 解压 ZIP 中的 `obsidian-git-sync` 目录到 `<Vault>/.obsidian/plugins/`；如果自行构建，则手动创建该目录并复制构建文件。最终路径应是 `<Vault>/.obsidian/plugins/obsidian-git-sync/manifest.json`，不要多套一层目录。
 3. 打开 Obsidian → 设置 → 第三方插件，关闭安全模式（如需要），启用 “Obsidian Git Sync (Desktop)”。
 4. 对电脑 B 重复 2–3 步。
@@ -192,7 +192,7 @@ git show '<remoteCommit>:notes/your-note.md'
 
 ## 插件更新（可选，独立来源）
 
-更新功能默认不指定任何仓库，也不会从笔记远端推断。启动时如果未配置更新仓库，只会提示如何配置，不访问样例仓库。要启用：
+更新功能默认不指定任何仓库，也不会从笔记远端推断。启动时如果未配置更新仓库，只会提示如何配置，不访问样例仓库。若 v0.3.0 或更早版本检查 GitHub 更新时收到 HTTP 403，请先手动安装 v0.3.1；它使用通用 `User-Agent`，不发送用户凭据。要启用：
 
 1. 本插件的独立发布源为 `123kaze/auto-sync-obsidian`。官方构建可在设置中手动填写这个值；如果你自行维护构建，请配置自己信任的公开发布仓库。不要填写私有笔记仓库。
 2. 每次发布使用稳定的 GitHub Release（非草稿、非预发布），`tag_name` 为 `vX.Y.Z` 或 `X.Y.Z`，并上传固定文件名的资产：

@@ -2,6 +2,16 @@
 
 按倒序记录真实日期、环境、命令、退出码与通过/失败/跳过数；实机与模拟测试分开记录。
 
+## 2026-12-30 v0.3.1 更新兼容性补丁验证
+
+- `npm run typecheck && npm test && npm run build && node --check main.js`：退出码 0，4 个测试文件，89 通过、0 失败、0 跳过，新增对通用请求标识且不发送凭据的回归。`unzip -t dist/obsidian-git-sync-0.3.1.zip` 退出 0，两项内容与生产构建逐字节相同。
+
+## 2026-12-30 v0.3.0 GitHub 发布验证
+
+- 稳定版本 [v0.3.0](https://github.com/123kaze/auto-sync-obsidian/releases/tag/v0.3.0) 已发布，`gh api …/releases/latest` 返回 `draft=false`、`prerelease=false`。Git 标签与发布分支的已验源码提交 `19f3b2941ac4b6863f835ae804bbe65c74a4534e` 一致，未推送 `main`。
+- 草稿阶段核对 GitHub 记录的三个资产大小及 SHA-256；公开后使用 `gh release download` 重新下载，用 `cmp` 分别对比 ZIP、`manifest.json` 和 `main.js`，全部退出 0，下载 ZIP 的 `unzip -t` 亦退出 0。
+- 真实发布后的自动更新复验发现：隔离 Obsidian 内 v0.2.0 检查返回 HTTP 403，70 秒内未安装更新；文件保持 v0.2.0。单独用 Node HTTPS 对该发布元数据发请求，省略 `User-Agent` 时 HTTP 403，提供通用标识后 HTTP 200；参见 [排障记录](troubleshooting.md)。手动下载不受影响。
+
 ## 2026-12-30 v0.3.0 发布候选验证
 
 - `npm run typecheck && npm test && npm run build && node --check main.js`：退出码 0，4 个测试文件，88 通过、0 失败、0 跳过（Git 46、更新 19、核心 19、前置检查 4）。

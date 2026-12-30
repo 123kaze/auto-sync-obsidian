@@ -2,15 +2,16 @@ import { createHash, randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { nodeUpdateFs } from './node-fs';
 import { compareVersions, isStableVersion, parseRepository, type ParsedRepository } from './semver';
-import type {
-  HttpClient,
-  HttpGetOptions,
-  HttpResponse,
-  UpdateApplyResult,
-  UpdateCheckResult,
-  UpdateFile,
-  UpdateFileName,
-  UpdateFs,
+import {
+  DEFAULT_HTTP_USER_AGENT,
+  type HttpClient,
+  type HttpGetOptions,
+  type HttpResponse,
+  type UpdateApplyResult,
+  type UpdateCheckResult,
+  type UpdateFile,
+  type UpdateFileName,
+  type UpdateFs,
 } from './types';
 
 export const MAX_ASSET_SIZES: Record<UpdateFileName, number> = {
@@ -623,6 +624,7 @@ export class ReleaseUpdater {
       {
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': DEFAULT_HTTP_USER_AGENT,
       },
       {
         label: '发布信息',
@@ -718,7 +720,7 @@ export class ReleaseUpdater {
     const releasePrefix = `/${repo.owner}/${repo.name}/releases/download/`.toLowerCase();
     const response = await this.fetchWithPolicy(
       asset.url,
-      { Accept: 'application/octet-stream' },
+      { Accept: 'application/octet-stream', 'User-Agent': DEFAULT_HTTP_USER_AGENT },
       {
         label: `资产 ${asset.name}`,
         maxBytes: MAX_ASSET_SIZES[asset.name],

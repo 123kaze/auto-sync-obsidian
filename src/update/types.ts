@@ -1,3 +1,5 @@
+export const DEFAULT_HTTP_USER_AGENT = 'obsidian-git-sync';
+
 export interface HttpResponse {
   status: number;
   headers: Record<string, string>;
