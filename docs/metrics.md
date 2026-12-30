@@ -5,6 +5,8 @@
 ## 2026-12-30 v0.3.1 更新兼容性补丁验证
 
 - `npm run typecheck && npm test && npm run build && node --check main.js`：退出码 0，4 个测试文件，89 通过、0 失败、0 跳过，新增对通用请求标识且不发送凭据的回归。`unzip -t dist/obsidian-git-sync-0.3.1.zip` 退出 0，两项内容与生产构建逐字节相同。
+- [v0.3.1](https://github.com/123kaze/auto-sync-obsidian/releases/tag/v0.3.1) 已发布为最新稳定版；对应已验源码 `724d9a05fd48bb7073e75e603d0be6c4d5eaee64`。公开后使用 `gh release download` 和 `cmp` 对三项资产逐字节复核，均退出 0。
+- 隔离 macOS Obsidian 1.16.2：用含修复的下载器和模拟旧版本的安装清单，连接真实发布源检查并应用 v0.3.1。更新器返回 `applied`，磁盘 `main.js` 与正式资产一致、`data.json` 未变，提示重启并保留备份。该测试不代表 v0.3.0 无需手动度过首次升级。
 
 ## 2026-12-30 v0.3.0 GitHub 发布验证
 
