@@ -1,0 +1,21 @@
+{
+  "name": "obsidian-git-sync-desktop",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Desktop-only Obsidian Git synchronization plugin with opt-in release updates",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "esbuild": "^0.23.1",
+    "obsidian": "^1.7.2",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  }
+}
